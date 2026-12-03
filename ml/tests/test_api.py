@@ -14,7 +14,10 @@ from ml.services.predictor import clear_model_cache
 class ShoppersApiIntegrationTests(APITestCase):
     def setUp(self):
         self._tmpdir = tempfile.TemporaryDirectory()
-        self._override = override_settings(ARTIFACTS_DIR=self._tmpdir.name)
+        self._override = override_settings(
+            ARTIFACTS_DIR=self._tmpdir.name,
+            SECURE_SSL_REDIRECT=False,
+        )
         self._override.enable()
 
     def tearDown(self):
