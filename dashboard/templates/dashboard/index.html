@@ -1,0 +1,175 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Resumen del Modelo – Predictor de Compras Online{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h1 class="h3 mb-1 fw-bold">Resumen del Modelo Predictivo</h1>
+    <p class="text-muted mb-0">
+      Rendimiento general, aciertos y errores, curva de distinción y factores que más influyen en una compra.
+    </p>
+  </div>
+  <div class="d-flex align-items-center gap-2">
+    <label for="runSelector" class="form-label mb-0 fw-semibold small text-nowrap">Entrenamiento:</label>
+    <select id="runSelector" class="form-select form-select-sm" style="min-width: 260px;"></select>
+  </div>
+</div>
+
+<div id="noRunsAlert" class="alert alert-warning d-none">
+  Todavía no hay ningún modelo entrenado.
+  <a href="{% url 'dashboard-train' %}" class="alert-link">Entrena el modelo aquí</a>.
+</div>
+
+<div id="summaryContent">
+  <!-- Tarjetas principales -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="card metric-card bg-white h-100">
+        <div class="card-body">
+          <div class="text-muted small mb-1">Aciertos Totales</div>
+          <div id="kpiAccuracy" class="metric-value text-primary">--</div>
+          <div id="kpiSamples" class="small text-muted mt-1">-- visitas evaluadas</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card metric-card bg-white h-100">
+        <div class="card-body">
+          <div class="text-muted small mb-1">Capacidad de Distinción</div>
+          <div id="kpiRocAuc" class="metric-value text-success">--</div>
+          <div class="small text-muted mt-1">Qué tan bien separa compradores</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card metric-card bg-white h-100 border-warning">
+        <div class="card-body">
+          <div class="text-muted small mb-1">Compradores Detectados</div>
+          <div id="kpiRecallBuy" class="metric-value text-warning">--</div>
+          <div class="small text-muted mt-1">Principal aspecto a mejorar</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="card metric-card bg-white h-100">
+        <div class="card-body">
+          <div class="text-muted small mb-1">Equilibrio en Compras</div>
+          <div id="kpiF1Buy" class="metric-value text-dark">--</div>
+          <div id="kpiMacroF1" class="small text-muted mt-1">Promedio general: --</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nota explicativa -->
+  <div id="recallInsight" class="alert alert-light border-start border-4 border-warning shadow-sm mb-4 small">
+    <strong>¿Cómo interpretar estos resultados?</strong> Como la mayoría de visitas no terminan en compra
+    (~85% sin compra frente a ~15% con compra), el modelo acierta casi 9 de cada 10 veces en total, pero
+    todavía deja pasar parte de los compradores reales. Puedes ver el detalle exacto en el cuadro de aciertos y errores.
+  </div>
+
+  <!-- Detalle de desempeño + Cuadro de aciertos y errores -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-7">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
+          <span>Desempeño por Resultado</span>
+          <span id="runParamsBadge" class="badge text-bg-light border fw-normal"></span>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>Resultado</th>
+                  <th class="text-end">Precisión</th>
+                  <th class="text-end">Detectados</th>
+                  <th class="text-end">Equilibrio</th>
+                  <th class="text-end">Visitas</th>
+                </tr>
+              </thead>
+              <tbody id="classificationReportBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white fw-semibold">
+          Cuadro de Aciertos y Errores (Real vs. Predicción)
+        </div>
+        <div class="card-body">
+          <div class="cm-grid mb-2">
+            <div></div>
+            <div class="text-center small fw-semibold text-muted">Predijo: Sin Compra</div>
+            <div class="text-center small fw-semibold text-muted">Predijo: Con Compra</div>
+
+            <div class="small fw-semibold text-muted text-end pe-2">Real: Sin Compra</div>
+            <div id="cmTNCell" class="cm-cell">
+              <div id="cmTN" class="cm-count">--</div>
+              <div class="cm-tag">Acertó: Sin compra</div>
+            </div>
+            <div id="cmFPCell" class="cm-cell">
+              <div id="cmFP" class="cm-count">--</div>
+              <div class="cm-tag">Falsa alarma</div>
+            </div>
+
+            <div class="small fw-semibold text-muted text-end pe-2">Real: Con Compra</div>
+            <div id="cmFNCell" class="cm-cell">
+              <div id="cmFN" class="cm-count">--</div>
+              <div class="cm-tag">Compra no detectada</div>
+            </div>
+            <div id="cmTPCell" class="cm-cell">
+              <div id="cmTP" class="cm-count">--</div>
+              <div class="cm-tag">Acertó: Con compra</div>
+            </div>
+          </div>
+          <div id="cmTotalText" class="text-center small text-muted mt-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gráficos: Curva de distinción + Factores más influyentes -->
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
+          <span>Curva de Capacidad de Distinción</span>
+          <span id="rocBadge" class="badge text-bg-success">Puntaje: --</span>
+        </div>
+        <div class="card-body">
+          <div class="chart-container">
+            <canvas id="rocChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white fw-semibold">
+          Factores que Más Influyen en la Compra
+        </div>
+        <div class="card-body">
+          <div class="chart-container">
+            <canvas id="featureImportanceChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    if (window.ShoppersDashboard) {
+      window.ShoppersDashboard.initSummaryPage();
+    }
+  });
+</script>
+{% endblock %}

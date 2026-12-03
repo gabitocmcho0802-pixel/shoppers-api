@@ -1,0 +1,24 @@
+# Python / Virtualenv
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment & Local DB
+.env
+db.sqlite3
+
+# Trained models & uploaded datasets
+artifacts/*.joblib
+artifacts/*.pkl
+data/uploads/
+
+# Static collected files
+staticfiles/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

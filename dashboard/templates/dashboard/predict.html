@@ -1,0 +1,174 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Predecir Visita – Predictor de Compras Online{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h1 class="h3 mb-1 fw-bold">Predecir Intención de Compra</h1>
+    <p class="text-muted mb-0">
+      Describe cómo navegó el visitante en la tienda para estimar al instante si realizará una compra.
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <button id="presetBuyerBtn" type="button" class="btn btn-outline-success btn-sm">
+      Ejemplo: Cliente interesado
+    </button>
+    <button id="presetNoBuyerBtn" type="button" class="btn btn-outline-secondary btn-sm">
+      Ejemplo: Solo mirando
+    </button>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">Datos de la Visita</div>
+      <div class="card-body">
+        <form id="predictForm" class="row g-3">
+          <div class="col-12">
+            <div class="text-uppercase text-muted small fw-bold border-bottom pb-1">
+              1. Páginas visitadas y tiempo en el sitio
+            </div>
+          </div>
+          <div class="col-md-4 col-6">
+            <label class="form-label small">Páginas de cuenta o pago</label>
+            <input type="number" name="Administrative" class="form-control form-control-sm" value="3" min="0" required />
+          </div>
+          <div class="col-md-4 col-6">
+            <label class="form-label small">Tiempo en cuenta o pago (seg)</label>
+            <input type="number" name="Administrative_Duration" class="form-control form-control-sm" value="95.0" min="0" step="any" required />
+          </div>
+          <div class="col-md-4 col-6">
+            <label class="form-label small">Páginas informativas / ayuda</label>
+            <input type="number" name="Informational" class="form-control form-control-sm" value="1" min="0" required />
+          </div>
+          <div class="col-md-4 col-6">
+            <label class="form-label small">Tiempo en ayuda o info (seg)</label>
+            <input type="number" name="Informational_Duration" class="form-control form-control-sm" value="30.0" min="0" step="any" required />
+          </div>
+          <div class="col-md-4 col-6">
+            <label class="form-label small">Páginas de productos vistas</label>
+            <input type="number" name="ProductRelated" class="form-control form-control-sm" value="25" min="0" required />
+          </div>
+          <div class="col-md-4 col-6">
+            <label class="form-label small">Tiempo viendo productos (seg)</label>
+            <input type="number" name="ProductRelated_Duration" class="form-control form-control-sm" value="920.5" min="0" step="any" required />
+          </div>
+
+          <div class="col-12 mt-3">
+            <div class="text-uppercase text-muted small fw-bold border-bottom pb-1">
+              2. Comportamiento durante la navegación
+            </div>
+          </div>
+          <div class="col-md-3 col-6">
+            <label class="form-label small">Tasa de rebote (0 a 1)</label>
+            <input type="number" name="BounceRates" class="form-control form-control-sm" value="0.005" min="0" max="1" step="any" required />
+          </div>
+          <div class="col-md-3 col-6">
+            <label class="form-label small">Tasa de salida (0 a 1)</label>
+            <input type="number" name="ExitRates" class="form-control form-control-sm" value="0.015" min="0" max="1" step="any" required />
+          </div>
+          <div class="col-md-3 col-6">
+            <label class="form-label small">Valor promedio de páginas</label>
+            <input type="number" name="PageValues" class="form-control form-control-sm" value="28.5" min="0" step="any" required />
+          </div>
+          <div class="col-md-3 col-6">
+            <label class="form-label small">Cercanía a fecha especial (0 a 1)</label>
+            <input type="number" name="SpecialDay" class="form-control form-control-sm" value="0.0" min="0" max="1" step="0.2" required />
+          </div>
+
+          <div class="col-12 mt-3">
+            <div class="text-uppercase text-muted small fw-bold border-bottom pb-1">
+              3. Contexto y perfil del visitante
+            </div>
+          </div>
+          <div class="col-md-4 col-6">
+            <label class="form-label small">Mes de la visita</label>
+            <select name="Month" class="form-select form-select-sm">
+              {% for code, label in months %}
+                <option value="{{ code }}" {% if code == "Nov" %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4 col-6">
+            <label class="form-label small">Tipo de visitante</label>
+            <select name="VisitorType" class="form-select form-select-sm">
+              {% for code, label in visitor_types %}
+                <option value="{{ code }}">{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4 col-6">
+            <label class="form-label small">¿Visitó en fin de semana?</label>
+            <select name="Weekend" class="form-select form-select-sm">
+              <option value="false" selected>No (Día laboral)</option>
+              <option value="true">Sí (Fin de semana)</option>
+            </select>
+          </div>
+          <div class="col-md-3 col-6">
+            <label class="form-label small">Sistema operativo (1-20)</label>
+            <input type="number" name="OperatingSystems" class="form-control form-control-sm" value="2" min="1" max="20" required />
+          </div>
+          <div class="col-md-3 col-6">
+            <label class="form-label small">Navegador web (1-20)</label>
+            <input type="number" name="Browser" class="form-control form-control-sm" value="2" min="1" max="20" required />
+          </div>
+          <div class="col-md-3 col-6">
+            <label class="form-label small">Región geográfica (1-20)</label>
+            <input type="number" name="Region" class="form-control form-control-sm" value="1" min="1" max="20" required />
+          </div>
+          <div class="col-md-3 col-6">
+            <label class="form-label small">Origen del tráfico (1-30)</label>
+            <input type="number" name="TrafficType" class="form-control form-control-sm" value="2" min="1" max="30" required />
+          </div>
+
+          <div class="col-12 mt-3">
+            <button id="predictSubmitBtn" type="submit" class="btn btn-primary w-100">
+              Calcular Probabilidad de Compra
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Resultado -->
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white fw-semibold">Resultado Estimado</div>
+      <div class="card-body text-center py-4" id="predictionResultBox">
+        <div class="text-muted small">Completa los datos y pulsa <strong>Calcular Probabilidad de Compra</strong>.</div>
+      </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white fw-semibold">Consultas Recientes</div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-sm mb-0 align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>#</th>
+                <th>Resultado</th>
+                <th class="text-end">Prob. Compra</th>
+                <th class="text-end">Tiempo</th>
+              </tr>
+            </thead>
+            <tbody id="recentPredictionsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    if (window.ShoppersDashboard) {
+      window.ShoppersDashboard.initPredictPage();
+    }
+  });
+</script>
+{% endblock %}

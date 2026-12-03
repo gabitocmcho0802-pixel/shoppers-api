@@ -1,0 +1,101 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Entrenar Modelo – Predictor de Compras Online{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h1 class="h3 mb-1 fw-bold">Entrenar y Comparar Modelos</h1>
+  <p class="text-muted mb-0">
+    Ajusta la configuración del modelo, guarda cada entrenamiento y compara sus resultados.
+  </p>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">Configuración del Entrenamiento</span>
+        <button id="resetNotebookDefaultsBtn" type="button" class="btn btn-outline-secondary btn-sm">
+          Valores recomendados
+        </button>
+      </div>
+      <div class="card-body">
+        <form id="trainForm" class="row g-3">
+          <div class="col-6">
+            <label for="nEstimators" class="form-label small fw-semibold">Cantidad de árboles</label>
+            <input type="number" id="nEstimators" name="n_estimators" class="form-control" value="100" min="10" max="1000" required />
+          </div>
+          <div class="col-6">
+            <label for="testSize" class="form-label small fw-semibold">Proporción para prueba (0.1 - 0.5)</label>
+            <input type="number" id="testSize" name="test_size" class="form-control" value="0.3" min="0.1" max="0.5" step="0.05" required />
+          </div>
+          <div class="col-6">
+            <label for="randomState" class="form-label small fw-semibold">Semilla de división</label>
+            <input type="number" id="randomState" name="random_state" class="form-control" value="30" min="0" max="100000" required />
+          </div>
+          <div class="col-6">
+            <label for="modelRandomState" class="form-label small fw-semibold">Semilla del modelo</label>
+            <input type="number" id="modelRandomState" name="model_random_state" class="form-control" value="42" min="0" max="100000" required />
+          </div>
+          <div class="col-12">
+            <label for="maxDepth" class="form-label small fw-semibold">Profundidad máxima por árbol (vacío = automática)</label>
+            <input type="number" id="maxDepth" name="max_depth" class="form-control" min="1" max="100" placeholder="Automática (sin límite)" />
+          </div>
+          <div class="col-12">
+            <button id="trainSubmitBtn" type="submit" class="btn btn-primary w-100">
+              Entrenar Nuevo Modelo
+            </button>
+          </div>
+        </form>
+        <div id="trainFeedback" class="mt-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">Comparación entre Entrenamientos</div>
+      <div class="card-body">
+        <div class="chart-container">
+          <canvas id="runsComparisonChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tabla histórica -->
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white fw-semibold">Historial de Entrenamientos</div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>N°</th>
+            <th>Árboles</th>
+            <th>Profundidad</th>
+            <th>% Prueba</th>
+            <th class="text-end">Aciertos</th>
+            <th class="text-end">Distinción</th>
+            <th class="text-end">Compras Detectadas</th>
+            <th class="text-end">Equilibrio</th>
+            <th class="text-end">Duración</th>
+            <th>Fecha</th>
+          </tr>
+        </thead>
+        <tbody id="runsHistoryBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    if (window.ShoppersDashboard) {
+      window.ShoppersDashboard.initTrainPage();
+    }
+  });
+</script>
+{% endblock %}

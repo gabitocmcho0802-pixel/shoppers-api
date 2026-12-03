@@ -1,0 +1,145 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Exploración de Datos – Predictor de Compras Online{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h1 class="h3 mb-1 fw-bold">Exploración de los Datos</h1>
+    <p class="text-muted mb-0">
+      Proporción de compras, comportamiento por categoría y tabla de visitas registradas.
+    </p>
+  </div>
+  <button class="btn btn-outline-primary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#uploadCollapse">
+    Subir nuevo archivo de datos
+  </button>
+</div>
+
+<!-- Carga de nuevo archivo CSV -->
+<div class="collapse mb-4" id="uploadCollapse">
+  <div class="card border-0 shadow-sm">
+    <div class="card-body">
+      <h2 class="h6 fw-semibold mb-2">Cargar un nuevo archivo CSV (separado por punto y coma, con 18 columnas)</h2>
+      <form id="uploadCsvForm" class="row g-2 align-items-end">
+        <div class="col-md-5">
+          <label for="csvFileInput" class="form-label small mb-1">Archivo CSV</label>
+          <input type="file" id="csvFileInput" name="file" accept=".csv,text/csv" class="form-control form-control-sm" required />
+        </div>
+        <div class="col-md-4">
+          <label for="csvNameInput" class="form-label small mb-1">Nombre descriptivo (opcional)</label>
+          <input type="text" id="csvNameInput" name="name" class="form-control form-control-sm" placeholder="Ej. Ventas campaña navideña" />
+        </div>
+        <div class="col-md-3">
+          <button type="submit" class="btn btn-primary btn-sm w-100">Subir y activar</button>
+        </div>
+      </form>
+      <div id="uploadFeedback" class="mt-2 small"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Tarjetas resumen -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="card metric-card bg-white h-100">
+      <div class="card-body">
+        <div class="text-muted small">Total de Visitas</div>
+        <div id="dsRows" class="metric-value text-primary">--</div>
+        <div id="dsName" class="small text-muted text-truncate mt-1">--</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card metric-card bg-white h-100">
+      <div class="card-body">
+        <div class="text-muted small">Datos por Visita</div>
+        <div id="dsCols" class="metric-value text-dark">--</div>
+        <div id="dsMissing" class="small text-muted mt-1">-- datos faltantes</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card metric-card bg-white h-100">
+      <div class="card-body">
+        <div class="text-muted small">Visitas Sin Compra</div>
+        <div id="dsNegCount" class="metric-value text-secondary">--</div>
+        <div id="dsNegPct" class="small text-muted mt-1">--%</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card metric-card bg-white h-100">
+      <div class="card-body">
+        <div class="text-muted small">Visitas Con Compra</div>
+        <div id="dsPosCount" class="metric-value text-success">--</div>
+        <div id="dsPosPct" class="small text-muted mt-1">--%</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Gráficos -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span class="fw-semibold">Visitas y Porcentaje de Compra según Categoría</span>
+        <select id="distributionColSelect" class="form-select form-select-sm" style="width: auto;">
+          <option value="Month" selected>Mes de la visita</option>
+          <option value="VisitorType">Tipo de visitante</option>
+          <option value="Weekend">Fin de semana</option>
+          <option value="SpecialDay">Cercanía a fecha especial</option>
+          <option value="TrafficType">Origen del tráfico</option>
+          <option value="Region">Región geográfica</option>
+          <option value="OperatingSystems">Sistema operativo</option>
+          <option value="Browser">Navegador web</option>
+        </select>
+      </div>
+      <div class="card-body">
+        <div class="chart-container">
+          <canvas id="distributionChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white fw-semibold">Proporción de Compras</div>
+      <div class="card-body">
+        <div class="chart-container">
+          <canvas id="classBalanceChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tabla paginada -->
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <span class="fw-semibold">Registros de Visitas</span>
+    <div class="d-flex align-items-center gap-2">
+      <button id="prevPageBtn" class="btn btn-outline-secondary btn-sm">Anterior</button>
+      <span id="pageInfo" class="small text-muted">Página 1</span>
+      <button id="nextPageBtn" class="btn btn-outline-secondary btn-sm">Siguiente</button>
+    </div>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-striped table-hover table-compact mb-0">
+        <thead id="datasetTableHead" class="table-light"></thead>
+        <tbody id="datasetTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    if (window.ShoppersDashboard) {
+      window.ShoppersDashboard.initDatasetPage();
+    }
+  });
+</script>
+{% endblock %}
