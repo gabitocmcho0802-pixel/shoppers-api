@@ -22,9 +22,16 @@ def clear_model_cache() -> None:
 
 def load_model_bundle(model_path: str | Path) -> dict[str, Any]:
     """Load a saved .joblib model bundle, caching it in memory by absolute path."""
-    resolved = str(Path(model_path).resolve())
+    path = Path(model_path)
+    if not path.exists():
+        from django.conf import settings
+
+        fallback = Path(settings.ARTIFACTS_DIR) / path.name
+        if fallback.exists():
+            path = fallback
+
+    resolved = str(path.resolve())
     if resolved not in _MODEL_CACHE:
-        path = Path(resolved)
         if not path.exists():
             raise FileNotFoundError(
                 f"El archivo del modelo entrenado no existe en: {path}. "
